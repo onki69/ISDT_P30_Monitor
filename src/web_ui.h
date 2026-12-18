@@ -136,13 +136,13 @@ function card(c,set){
  return `<section class="card"><h2><span>Kanal ${c.ch+1}${age}</span><span class="pill"><span class="dot st-${cls}"></span>${st}</span></h2>
  <div class="big"><div><span>Spannung</span><strong>${f(v,3)}</strong><small>V</small></div>
  <div><span>Strom</span><strong>${f(a,2)}</strong><small>A</small></div>
- <div><span>Leistung</span><strong>${f(p,1)}</strong><small>W</small></div></div>
+ <div><span>Geladen</span><strong>${c.capacityMah??'–'}</strong><small>mAh</small></div></div>
  <div class="sub"><span>Fortschritt</span><span>${c.capacityPct??'–'} %</span></div>
  <div class="prog"><i style="width:${c.capacityPct||0}%"></i></div>
- <dl><dt>Geladen</dt><dd>${c.capacityMah??'–'} mAh</dd>
- <dt>Energie</dt><dd>${f(c.energyMwh/1000,2)} Wh</dd>
- <dt>Ladezeit</dt><dd>${hms(c.periodS)}</dd>
+ <dl><dt>Ladezeit</dt><dd>${hms(c.periodS)}</dd>
  <dt>Akku</dt><dd>${bt}${c.cellCount?' · '+c.cellCount+'S':''}</dd>
+ <dt>Leistung</dt><dd>${f(p,1)} W</dd>
+ <dt>Energie</dt><dd>${f(c.energyMwh/1000,2)} Wh</dd>
  <dt>Soll-Strom</dt><dd>${c.workCurrentMa?f(c.workCurrentMa/1000,2)+' A':'–'}</dd>
  <dt>Ladeschluss</dt><dd>${c.fullVoltageMv?f(c.fullVoltageMv/1000,3)+' V':'–'}</dd>
  ${c.tempC!=null?`<dt>Temperatur</dt><dd>${temps}</dd>`:''}
