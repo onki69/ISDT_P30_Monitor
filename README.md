@@ -88,7 +88,7 @@ Die Firmware erkennt beide Varianten automatisch.
 Die Antwortdaten (ab dem Kanalbyte) entsprechen Byte für Byte dem Air-Format ab Index 2.
 Ausnahmen beim P30:
 - `E7` Offset 36: kein Fehlercode (Wert je Kanal unterschiedlich, Bedeutung unbekannt).
-- `E9`: Temperatur als int16 in °C plus ein zweiter Wert (vermutlich intern).
+- `E9`: `[ch] [t1] [t2] [x]`, alles einzelne Bytes. `t1` und `t2` sind Temperaturen in °C (`t2` = 0, wenn kein Wert vorliegt). `x` war bisher immer 30, die Bedeutung ist unklar.
 - `E1`: Gerätename „P8HOST“ plus drei 4-Byte-Versionsfelder.
 - `92` (Alarmton): wird nicht beantwortet.
 - Der P30 hat 2 Ladekanäle (`ISDT_CHANNELS 2` in `config.h`). Er beantwortet aber auch Anfragen

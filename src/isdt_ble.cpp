@@ -37,7 +37,8 @@ struct IsdtChannel {
   // Temperatur (E9), Grad C
   bool     hasTemp = false;
   int16_t  tempC = 0;
-  int16_t  temp2C = INT16_MIN;   // zweiter Temperaturwert (vermutlich intern)
+  int16_t  temp2C = INT16_MIN;   // zweiter Sensor, nur mit Akku ungleich 0 (sonst INT16_MIN)
+  int16_t  e9Byte3 = INT16_MIN;  // drittes Byte, bisher immer 30 - vermutlich Einstellung
 };
 
 struct IsdtState {
@@ -455,10 +456,12 @@ static uint8_t handleFrame(const RxFrame& f, int* chOut) {
       }
       break;
     case 0xE9:   // Temperatur (gerahmtes Protokoll, wie FD-200)
-      // P30: [ch] [temp1 int16] [temp2 u8], z.B. 16 00 1E = 22 / 30 Grad C
+      // P30: [ch] [temp1 u8] [temp2 u8, 0 = kein Wert] [u8, bisher immer 30]
       if (n >= 5) {
-        c.tempC = (int16_t)rd16(d + 3);
-        c.temp2C = n >= 6 ? d[5] : INT16_MIN;
+        // Einzelne Bytes, KEIN int16: z.B. 19 1C 1E = 25 / 28 / 30 Grad C
+        c.tempC   = d[3];
+        c.temp2C  = d[4] ? d[4] : INT16_MIN;
+        c.e9Byte3 = n >= 6 ? d[5] : INT16_MIN;
         c.hasTemp = ok = true;
       }
       break;
@@ -1004,6 +1007,7 @@ String isdtDataJson() {
     if (c.hasTemp) {
       j += ",\"tempC\":" + String(c.tempC);
       if (c.temp2C != INT16_MIN) j += ",\"temp2C\":" + String(c.temp2C);
+      if (c.e9Byte3 != INT16_MIN) j += ",\"e9Byte3\":" + String(c.e9Byte3);
     }
     if (c.hasIr) {
       j += ",\"ir\":[";
