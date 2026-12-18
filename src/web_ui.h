@@ -123,7 +123,8 @@ function card(c,set){
    const irs=(r>0&&r<20000)?f(r/10,1)+' mΩ':'';
    return `<div class="cell"><span class="n">${i+1}</span><div class="bar"><i style="width:${pct}%;${mv==mx&&mx-mn>10?'background:var(--warn)':''}"></i></div><span>${mv} mV</span><span class="ir">${irs}</span></div>`}).join('')+'</div>';
  }
- const temps=c.tempC!=null?`${c.tempC} °C${c.temp2C!=null?' · '+c.temp2C+' °C':''}`:'–';
+ // tempC = Ladertemperatur, temp2C = Akkutemperatur (nur BattGO-Akkus, aeltere P30-Firmware)
+ const temps=c.tempC!=null?`Lader ${c.tempC} °C${c.temp2C!=null?' · Akku '+c.temp2C+' °C':''}`:'–';
  // Kanal ohne Akku und ohne Ladevorgang: kompakte Karte mit dem eingestellten Profil
  if(!c.workState && !(c.outputMv>0)){
   return `<section class="card idle"><h2><span>Kanal ${c.ch+1}</span><span class="pill"><span class="dot st-idle"></span>${st}</span></h2>

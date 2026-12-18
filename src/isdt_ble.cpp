@@ -37,7 +37,7 @@ struct IsdtChannel {
   // Temperatur (E9), Grad C
   bool     hasTemp = false;
   int16_t  tempC = 0;
-  int16_t  temp2C = INT16_MIN;   // zweiter Sensor, nur mit Akku ungleich 0 (sonst INT16_MIN)
+  int16_t  temp2C = INT16_MIN;   // Akkutemperatur, nur bei BattGO-Akkus (sonst INT16_MIN)
   int16_t  e9Byte3 = INT16_MIN;  // drittes Byte, bisher immer 30 - vermutlich Einstellung
 };
 
@@ -456,7 +456,7 @@ static uint8_t handleFrame(const RxFrame& f, int* chOut) {
       }
       break;
     case 0xE9:   // Temperatur (gerahmtes Protokoll, wie FD-200)
-      // P30: [ch] [temp1 u8] [temp2 u8, 0 = kein Wert] [u8, bisher immer 30]
+      // P30: [ch] [Lader u8] [Akku u8, nur BattGO, 0 = kein Wert] [u8, bisher immer 30]
       if (n >= 5) {
         // Einzelne Bytes, KEIN int16: z.B. 19 1C 1E = 25 / 28 / 30 Grad C
         c.tempC   = d[3];
