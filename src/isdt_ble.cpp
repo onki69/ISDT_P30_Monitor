@@ -23,11 +23,13 @@ struct IsdtChannel {
   // WorkState (E7)
   bool     hasState = false;
   uint8_t  workState = 0, capacityPct = 0, batteryType = 0, cellCount = 0, linkType = 0;
-  uint32_t capacityMah = 0, energyMwh = 0, periodMs = 0, workCurrentMa = 0, maxOutPowerMw = 0;
+  uint32_t capacityMah = 0, energyMwh = 0, periodMs = 0, maxOutPowerMw = 0;
+  int32_t  workCurrentMa = 0;   // vorzeichenbehaftet: Entladen liefert negative Werte
   uint16_t fullVoltageMv = 0, minInputMv = 0, errorCode = 0;
   // Electric (E5)
   bool     hasElectric = false;
-  uint32_t inputMv = 0, inputMa = 0, outputMv = 0, chargeMa = 0;
+  uint32_t inputMv = 0, outputMv = 0;
+  int32_t  inputMa = 0, chargeMa = 0;   // vorzeichenbehaftet: beim Entladen ist chargeMa negativ
   uint8_t  numCells = 0;
   uint16_t cellMv[16] = {0};
   // Innenwiderstand (FB), Einheit 0.1 mOhm
@@ -428,7 +430,7 @@ static uint8_t handleFrame(const RxFrame& f, int* chOut) {
         c.periodMs      = rd32(d + 13);
         if (n >= 20) { c.batteryType = d[17]; c.cellCount = d[18]; c.linkType = d[19]; }
         if (n >= 22) c.fullVoltageMv = rd16(d + 20);
-        if (n >= 26) c.workCurrentMa = rd32(d + 22);
+        if (n >= 26) c.workCurrentMa = (int32_t)rd32(d + 22);
         if (n >= 32) c.minInputMv    = rd16(d + 30);
         if (n >= 36) c.maxOutPowerMw = rd32(d + 32);
         // Beim P30 steht hier etwas anderes (je Kanal 07, AC, 09 ...), kein Fehlercode
@@ -439,17 +441,17 @@ static uint8_t handleFrame(const RxFrame& f, int* chOut) {
     case 0xE5:   // Electric
       if (n > 35) {            // langes Format: 32-Bit-Werte, bis 16 Zellen
         c.inputMv  = rd32(d + 3);
-        c.inputMa  = rd32(d + 7);
+        c.inputMa  = (int32_t)rd32(d + 7);
         c.outputMv = rd32(d + 11);
-        c.chargeMa = rd32(d + 15);
+        c.chargeMa = (int32_t)rd32(d + 15);
         c.numCells = min<size_t>(16, (n - 19) / 2);
         for (int i = 0; i < c.numCells; i++) c.cellMv[i] = rd16(d + 19 + 2 * i);
         c.hasElectric = ok = true;
       } else if (n >= 15) {    // kurzes Format: bis 8 Zellen
         c.inputMv  = rd16(d + 3);
-        c.inputMa  = rd32(d + 5);
+        c.inputMa  = (int32_t)rd32(d + 5);
         c.outputMv = rd16(d + 9);
-        c.chargeMa = rd32(d + 11);
+        c.chargeMa = (int32_t)rd32(d + 11);
         c.numCells = min<size_t>(8, (n - 15) / 2);
         for (int i = 0; i < c.numCells; i++) c.cellMv[i] = rd16(d + 15 + 2 * i);
         c.hasElectric = ok = true;
