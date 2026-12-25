@@ -23,8 +23,9 @@ struct IsdtChannel {
   // WorkState (E7)
   bool     hasState = false;
   uint8_t  workState = 0, capacityPct = 0, batteryType = 0, cellCount = 0, linkType = 0;
-  uint32_t capacityMah = 0, energyMwh = 0, periodMs = 0, maxOutPowerMw = 0;
-  int32_t  workCurrentMa = 0;   // vorzeichenbehaftet: Entladen liefert negative Werte
+  uint32_t periodMs = 0, maxOutPowerMw = 0;
+  // vorzeichenbehaftet: beim Entladen liefert der Lader negative Werte
+  int32_t  capacityMah = 0, energyMwh = 0, workCurrentMa = 0;
   uint16_t fullVoltageMv = 0, minInputMv = 0, errorCode = 0;
   // Electric (E5)
   bool     hasElectric = false;
@@ -425,8 +426,8 @@ static uint8_t handleFrame(const RxFrame& f, int* chOut) {
       if (n >= 17) {   // Felder nur uebernehmen, soweit vorhanden
         c.workState     = d[3];
         c.capacityPct   = d[4];
-        c.capacityMah   = rd32(d + 5);
-        c.energyMwh     = rd32(d + 9);
+        c.capacityMah   = (int32_t)rd32(d + 5);
+        c.energyMwh     = (int32_t)rd32(d + 9);
         c.periodMs      = rd32(d + 13);
         if (n >= 20) { c.batteryType = d[17]; c.cellCount = d[18]; c.linkType = d[19]; }
         if (n >= 22) c.fullVoltageMv = rd16(d + 20);
