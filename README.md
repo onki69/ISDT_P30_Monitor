@@ -19,6 +19,18 @@ Der klassische ESP32 lief am selben Platz ohne Abbruch, mit etwa 250 Antworten p
 
 Der ESP32 sollte nah am P30 stehen. Das BT-Signal auf der Webseite sollte besser als −80 dBm sein.
 
+## Web-Flasher (ohne PlatformIO)
+
+Die Firmware lässt sich direkt aus Chrome oder Edge flashen:
+**https://onki69.github.io/ISDT_P30_Monitor/**
+
+Der Flasher erkennt ESP32 und ESP32-C3 automatisch. Eine GitHub Action
+([webflasher.yml](.github/workflows/webflasher.yml)) baut bei jedem Push auf `main` beide Varianten
+und veröffentlicht die Seite auf GitHub Pages. Dafür muss unter
+*Settings → Pages → Source* einmalig **GitHub Actions** ausgewählt sein.
+Lokal baut `python tools/merge_bins.py` die gleichen Images nach `webflasher/firmware/`
+(vorher `pio run -e esp32 -e esp32c3`).
+
 ## Inbetriebnahme
 
 1. Flashen (siehe oben), danach `pio device monitor` für das Log.

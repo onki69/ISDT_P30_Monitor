@@ -1,0 +1,15 @@
+{
+  "name": "ISDT P30 Monitor",
+  "version": "@VERSION@",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32",
+      "parts": [{ "path": "firmware/isdt-p30-monitor-esp32.bin", "offset": 0 }]
+    },
+    {
+      "chipFamily": "ESP32-C3",
+      "parts": [{ "path": "firmware/isdt-p30-monitor-esp32c3.bin", "offset": 0 }]
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ISDT P30 Monitor – Web-Flasher</title>
+<script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+<style>
+:root{--bg:#0f1216;--card:#181d24;--line:#262d37;--txt:#e6e9ee;--mut:#8a94a3;--acc:#3fa7ff;--warn:#f0b429;--err:#ef5350}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:680px;margin:0 auto;padding:32px 18px 48px}
+h1{font-size:24px;margin:0 0 4px}
+.lead{color:var(--mut);margin:0 0 24px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+h2{font-size:16px;margin:0 0 10px}
+ol,ul{margin:0;padding-left:20px}
+li{margin:4px 0}
+code{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:13px}
+a{color:var(--acc)}
+.install{text-align:center;padding:26px 20px}
+esp-web-install-button button,.btn{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:12px 26px;font:600 16px system-ui,sans-serif;cursor:pointer}
+.ver{color:var(--mut);font-size:13px;margin-top:12px}
+.note{color:var(--warn)}
+[slot=unsupported],[slot=not-allowed]{color:var(--err)}
+</style>
+</head>
+<body>
+<main>
+<h1>ISDT P30 Monitor</h1>
+<p class="lead">Firmware direkt aus dem Browser auf einen ESP32 oder ESP32-C3 flashen. Kein PlatformIO nötig.</p>
+
+<section class="install">
+  <esp-web-install-button manifest="manifest.json">
+    <button slot="activate">Verbinden &amp; flashen</button>
+    <span slot="unsupported">Dieser Browser unterstützt kein Web Serial. Bitte Chrome oder Edge am PC verwenden.</span>
+    <span slot="not-allowed">Web Serial braucht eine sichere Verbindung (https).</span>
+  </esp-web-install-button>
+  <div class="ver" id="ver"></div>
+</section>
+
+<section>
+  <h2>So geht’s</h2>
+  <ol>
+    <li>ESP32 per USB-Kabel (mit Datenleitungen) an den PC anschließen.</li>
+    <li>Auf <b>Verbinden &amp; flashen</b> klicken und den seriellen Port auswählen.
+      Der Chip (ESP32 oder ESP32-C3) wird automatisch erkannt.</li>
+    <li>Auf <b>Install ISDT P30 Monitor</b> klicken. Bei der Erstinstallation fragt der Flasher, ob das Gerät gelöscht werden soll.</li>
+    <li>Nach dem Flashen startet der ESP32 neu.</li>
+  </ol>
+  <p class="note">Kein Port zu sehen? Dann fehlt meist der USB-Treiber (CP210x oder CH340).
+    Manche Boards brauchen beim Verbinden einen Druck auf die <b>BOOT</b>-Taste.</p>
+</section>
+
+<section>
+  <h2>Nach dem Flashen</h2>
+  <ol>
+    <li>Mit dem WLAN <code>ISDT-P30-Monitor</code> verbinden (Passwort <code>isdt1234</code>)
+      und <a href="http://192.168.4.1">http://192.168.4.1</a> öffnen.</li>
+    <li>Die ISD-Link-App auf dem Handy schließen: Das Ladegerät erlaubt nur eine Bluetooth-Verbindung.</li>
+    <li>Den Koppelmodus am P30 starten und die Kopplung am Ladegerät bestätigen.</li>
+    <li>Unter <b>WLAN / Heimnetz</b> das eigene Netz eintragen. Danach ist der Monitor unter
+      <code>http://isdt-p30.local</code> erreichbar.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Welches Board?</h2>
+  <ul>
+    <li><b>Klassischer ESP32</b> (DevKit, WROOM-32): empfohlen, die Bluetooth-Verbindung ist deutlich stabiler.</li>
+    <li><b>ESP32-C3</b>: funktioniert, verliert im Heimnetz-Betrieb aber öfter die Verbindung zum Lader.</li>
+  </ul>
+  <p>Löschen beim Flashen entfernt auch gespeicherte WLAN-Daten und die Kopplung mit dem Lader.
+    Bei einem Update ohne Löschen bleiben sie erhalten.</p>
+</section>
+
+<p class="ver">Quellcode und Beschreibung: <a href="https://github.com/onki69/ISDT_P30_Monitor">github.com/onki69/ISDT_P30_Monitor</a></p>
+</main>
+<script>
+fetch('manifest.json').then(r=>r.json()).then(m=>{document.getElementById('ver').textContent='Version '+m.version}).catch(()=>{});
+</script>
+</body>
+</html>

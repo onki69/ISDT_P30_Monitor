@@ -1,0 +1,61 @@
+# Baut die Firmware fuer ESP32 und ESP32-C3 und veroeffentlicht den Web-Flasher auf GitHub Pages.
+# Einmalig noetig: Repository > Settings > Pages > Source: "GitHub Actions".
+name: Web-Flasher
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['README.md', 'LICENSE']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ runner.os }}-${{ hashFiles('platformio.ini') }}
+
+      - name: PlatformIO installieren
+        run: pip install platformio "esptool<5"
+
+      - name: Firmware bauen
+        run: pio run -e esp32 -e esp32c3
+
+      - name: Web-Flasher-Seite zusammenstellen
+        run: |
+          mkdir -p site
+          cp webflasher/index.html site/
+          python tools/merge_bins.py site/firmware
+          VERSION="$(date -u +%Y-%m-%d)-${GITHUB_SHA::7}"
+          sed "s/@VERSION@/$VERSION/" webflasher/manifest.json > site/manifest.json
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
